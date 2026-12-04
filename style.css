@@ -264,3 +264,22 @@ footer a{color:#fff}
 .req h3{font-size:1.15rem}
 .req textarea{resize:vertical;min-height:88px}
 .req .btn{width:100%;text-align:center}
+
+/* hero: bigger photo, and photo + name/title + buttons sit higher.
+   Tweak --hero-img (photo width) and --hero-pull (how far name/title/buttons tuck up under the photo). */
+.hero{--hero-img:380px;--hero-pull:3rem;padding-top:0}
+.portrait{width:min(100%,var(--hero-img));margin:.25rem auto calc(var(--hero-pull)*-1)}
+.hero-cap{width:min(100%,var(--hero-img))}
+.hero-grid .cta{margin-top:1.25rem}
+@media(min-width:720px){.hero{padding-top:0}}
+@media(min-width:900px){
+.hero{--hero-img:520px;--hero-pull:4rem}
+.hero-grid{grid-template-columns:1fr 1fr;column-gap:3rem}
+.portrait{margin:0 auto calc(var(--hero-pull)*-1)}
+.hero-grid .cta{margin-top:0}
+}
+
+/* process: nudge the steps toward the center on mobile */
+@media(max-width:719px){
+.steps{margin-left:1.4rem;margin-right:.4rem}
+}

@@ -1,20 +1,3 @@
-/* ===== SAMPLE SPREADSHEETS =====
-   Paste a Google Sheets link between the quotes for each project (same order as the cards).
-   In Google Sheets: Share > "Anyone with the link" > Viewer, then copy the link
-   (or File > Share > Publish to web). Leave '' to keep the fictional sample table. */
-const SHEET_LINKS = [
-  '', // 1. B2B Lead Database
-  '', // 2. LinkedIn Prospect Research
-  '', // 3. Business Contact Research
-  '', // 4. Lead Qualification & Organization
-];
-function embedUrl(u) {
-  const m = u.match(/docs\.google\.com\/spreadsheets\/d\/(e\/)?([\w-]+)/);
-  if (!m) return u;
-  if (/\/pubhtml|\/pub\?/.test(u)) return u.includes('widget=') ? u : u + (u.includes('?') ? '&' : '?') + 'widget=true&headers=false';
-  return 'https://docs.google.com/spreadsheets/d/' + (m[1] || '') + m[2] + '/preview';
-}
-
 const btn = document.querySelector('.menu-btn');
 const links = document.getElementById('links');
 btn.addEventListener('click', () => {
@@ -29,33 +12,109 @@ links.addEventListener('click', e => {
 });
 document.getElementById('yr').textContent = new Date().getFullYear();
 
-const PROJECTS = [["B2B Lead Database", "A demonstration prospect database featuring researched business owners and decision-makers, organized by name, company, job title, LinkedIn profile, website, and location.", "Name|Job Title|Company|LinkedIn|Website|Location", "Elena Marquez|Founder & CEO|Brightline Logistics|in/sample-01|brightlinelogistics.example|Cebu, PH\nDaniel Reyes|Managing Director|Northgate Realty|in/sample-02|northgaterealty.example|Davao, PH\nPriya Nair|Head of Sales|Cloudwell Software|in/sample-03|cloudwell.example|Singapore\nMarcus Lee|Co-Founder|Peak Fitness Studio|in/sample-04|peakfit.example|Sydney, AU\nSofia Alvarez|Marketing Director|GreenLeaf Foods|in/sample-05|greenleaffoods.example|Manila, PH\nTom Becker|Owner|Becker Dental Group|in/sample-06|beckerdental.example|Austin, US\nAisha Khan|VP Operations|Orbit Freight|in/sample-07|orbitfreight.example|Dubai, AE\nJames Ortega|CEO|Solis Solar|in/sample-08|solissolar.example|Phoenix, US"], ["LinkedIn Prospect Research", "A targeted research exercise identifying professionals based on job titles, industries, and geographical requirements.", "Name|Job Title|Industry|Location|Profile|Match", "Liam Carter|Founder|SaaS|London, UK|in/sample-11|High\nHannah Cruz|Chief Marketing Officer|E-commerce|Manila, PH|in/sample-12|High\nOmar Haddad|Head of Growth|Fintech|Dubai, AE|in/sample-13|Medium\nGrace Tan|Operations Director|Logistics|Singapore|in/sample-14|High\nNoah Fischer|Managing Partner|Consulting|Berlin, DE|in/sample-15|Low\nIsabel Santos|Co-Founder|Health Tech|Cebu, PH|in/sample-16|Medium\nRyan Walker|VP Sales|Real Estate|Toronto, CA|in/sample-17|High"], ["Business Contact Research", "A business research exercise collecting publicly available company information, websites, contact details, and source references.", "Company|Website|Business Email|Phone|Industry|Source", "Brightline Logistics|brightlinelogistics.example|hello@brightlinelogistics.example|+63 32 555 0101|Logistics|Company website\nNorthgate Realty|northgaterealty.example|info@northgaterealty.example|+63 82 555 0142|Real Estate|Google Maps\nCloudwell Software|cloudwell.example|team@cloudwell.example|+65 5555 0133|Software|Company website\nPeak Fitness Studio|peakfit.example|contact@peakfit.example|+61 2 5555 0119|Fitness|Google Maps\nGreenLeaf Foods|greenleaffoods.example|sales@greenleaffoods.example|+63 2 5555 0170|Food & Beverage|Company website\nBecker Dental Group|beckerdental.example|office@beckerdental.example|+1 512 555 0188|Healthcare|Google Maps"], ["Lead Qualification & Organization", "A sample lead management spreadsheet demonstrating categorization, data cleaning, qualification notes, and follow-up tracking.", "Company|Contact|Fit|Qualification Notes|Next Step|Follow-up", "Brightline Logistics|Elena Marquez|Hot|Matches industry, size, and region|Send intro email|Dec 09\nCloudwell Software|Priya Nair|Hot|Decision-maker; active hiring|Connect on LinkedIn|Dec 10\nOrbit Freight|Aisha Khan|Warm|Right industry; contact unconfirmed|Verify email|Dec 12\nPeak Fitness Studio|Marcus Lee|Warm|Small team; possible fit|Review website|Dec 13\nSolis Solar|James Ortega|Cold|Outside target region|Park for later|Jan 05\nGreenLeaf Foods|Sofia Alvarez|Warm|Needs budget confirmation|Send follow-up|Dec 16"]];
-const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const badge = v => ({Hot:'hot',High:'ok',Warm:'mid',Medium:'mid',Cold:'low',Low:'low'}[v]) ? `<em class="${({Hot:'hot',High:'ok',Warm:'mid',Medium:'mid',Cold:'low',Low:'low'})[v]}">${v}</em>` : esc(v);
-const box = document.getElementById('projects');
-PROJECTS.forEach((p, i) => {
-  const cols = p[2].split('|'), rows = p[3].split('\n').map(r => r.split('|'));
-  const L = cols.map((_, k) => String.fromCharCode(65 + k));
-  const el = document.createElement('article');
-  el.className = 'proj';
-  el.innerHTML = `<div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p>
-    <input type="search" placeholder="Filter this sheet..." aria-label="Filter ${esc(p[0])}"></div>
-    <div class="xl"><div class="xl-s" tabindex="0" role="region" aria-label="${esc(p[0])} sample spreadsheet"><table>
-    <thead><tr><th></th>${L.map(l => `<th>${l}</th>`).join('')}</tr>
-    <tr><th>1</th>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((r, n) => `<tr data-t="${esc(r.join(' ').toLowerCase())}"><th>${n + 2}</th>${r.map(c => `<td>${badge(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table></div><div class="xl-t"><b>Sheet1</b><span>Sample data (fictional)</span></div></div>`;
-  box.appendChild(el);
-  const link = (SHEET_LINKS[i] || '').trim();
-  if (link) {
-    el.querySelector('.xl').innerHTML = `<iframe src="${esc(embedUrl(link))}" title="${esc(p[0])} spreadsheet" loading="lazy"></iframe><div class="xl-t"><b>Sheet1</b><a href="${esc(link)}" target="_blank" rel="noopener">Open full spreadsheet</a></div>`;
-    el.querySelector('input').remove();
-    return;
+/* ===== SAMPLE WORK SPREADSHEETS (LIVE FROM GOOGLE SHEETS) =====
+   Paste your Google Sheets link between the quotes below, one per card (same order as the cards).
+   The card then shows your sheet live, in the same spreadsheet design. Edit the sheet in Google and
+   the website updates the next time it is opened.
+   In Google Sheets: Share > General access > "Anyone with the link" > Viewer, then copy the link.
+   (A "Publish to web" link also works.) Row 1 of your sheet is used as the column headings.
+   Leave a link empty ('') to keep the fictional sample table written in index.html. */
+const SHEET_LINKS = [
+  'https://docs.google.com/spreadsheets/d/1T5Pe6_eDd25-eybk5fPw0fK-sT5HnJvugTRfWlOiIPk/edit?usp=sharing', // Card 1: B2B Lead Database
+  'https://docs.google.com/spreadsheets/d/1T5Pe6_eDd25-eybk5fPw0fK-sT5HnJvugTRfWlOiIPk/edit?usp=sharing', // Card 2: LinkedIn Prospect Research
+  'https://docs.google.com/spreadsheets/d/1T5Pe6_eDd25-eybk5fPw0fK-sT5HnJvugTRfWlOiIPk/edit?usp=sharing', // Card 3: Business Contact Research
+  'https://docs.google.com/spreadsheets/d/1T5Pe6_eDd25-eybk5fPw0fK-sT5HnJvugTRfWlOiIPk/edit?usp=sharing', // Card 4: Lead Qualification & Organization
+];
+
+const BADGES = new Map(Object.entries({ Hot: 'hot', High: 'ok', Warm: 'mid', Medium: 'mid', Cold: 'low', Low: 'low' }));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const cellHtml = v => BADGES.has(v) ? `<em class="${BADGES.get(v)}">${esc(v)}</em>` : esc(v);
+const colName = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+
+function sheetInfo(u) {
+  const m = u.match(/spreadsheets\/d\/(e\/)?([\w-]+)/);
+  if (!m) return null;
+  return { pub: !!m[1], id: m[2], gid: (u.match(/[#?&]gid=(\d+)/) || [])[1] };
+}
+function parseCSV(t) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); f = ''; rows.push(row); row = []; }
+    else f += c;
   }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+/* 1st try: CSV download. 2nd try: Google's script-tag (JSONP) feed, which also works where fetch is blocked. */
+async function getRowsCSV(s) {
+  const g = s.gid ? `&gid=${s.gid}` : '';
+  const urls = s.pub
+    ? [`https://docs.google.com/spreadsheets/d/e/${s.id}/pub?output=csv${g}`]
+    : [`https://docs.google.com/spreadsheets/d/${s.id}/gviz/tq?tqx=out:csv${g}`, `https://docs.google.com/spreadsheets/d/${s.id}/export?format=csv${g}`];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      const text = await res.text();
+      if (res.ok && !/^\s*</.test(text)) return parseCSV(text);
+    } catch (e) { /* try the next way */ }
+  }
+  throw new Error('CSV not available');
+}
+function getRowsJSONP(s) {
+  return new Promise((resolve, reject) => {
+    if (s.pub) return reject(new Error('Published links use CSV'));
+    const cb = '__sheet' + Math.random().toString(36).slice(2);
+    const sc = document.createElement('script');
+    const done = () => { delete window[cb]; sc.remove(); };
+    window[cb] = d => {
+      done();
+      if (!d || d.status !== 'ok') return reject(new Error('Sheet is not public'));
+      const t = d.table, v = c => c == null ? '' : String(c.f != null ? c.f : (c.v != null ? c.v : ''));
+      resolve([t.cols.map(c => c.label || ''), ...t.rows.map(r => t.cols.map((_, k) => v(r.c[k])))]);
+    };
+    sc.onerror = () => { done(); reject(new Error('Could not reach Google')); };
+    sc.src = `https://docs.google.com/spreadsheets/d/${s.id}/gviz/tq?headers=1&tqx=responseHandler:${cb}` + (s.gid ? `&gid=${s.gid}` : '');
+    document.head.appendChild(sc);
+  });
+}
+async function loadSheet(el, link) {
+  const s = sheetInfo(link);
+  const label = el.querySelector('.xl-t span');
+  if (!s) { console.warn('Not a Google Sheets link:', link); return; }
+  label.textContent = 'Loading sheet...';
+  try {
+    let rows;
+    try { rows = await getRowsCSV(s); } catch (e) { rows = await getRowsJSONP(s); }
+    rows = rows.filter(r => r.some(c => String(c).trim() !== ''));
+    if (!rows.length) throw new Error('Sheet is empty');
+    const width = Math.max(...rows.map(r => r.reduce((w, c, k) => String(c).trim() !== '' ? k + 1 : w, 0)));
+    const fit = r => Array.from({ length: width }, (_, k) => String(r[k] || '').trim());
+    const head = fit(rows[0]), body = rows.slice(1, 501).map(fit);
+    el.querySelector('table').innerHTML =
+      `<thead><tr><th></th>${head.map((_, k) => `<th>${colName(k)}</th>`).join('')}</tr>` +
+      `<tr><th>1</th>${head.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>` +
+      `<tbody>${body.map((r, n) => `<tr><th>${n + 2}</th>${r.map(c => `<td>${cellHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    label.outerHTML = `<a href="${esc(link)}" target="_blank" rel="noopener">Open full spreadsheet</a>`;
+    el.querySelector('.xl-s').setAttribute('aria-label', el.querySelector('h3').textContent + ' spreadsheet');
+  } catch (err) {
+    label.textContent = 'Sample data (fictional)';
+    console.warn('Could not load the Google Sheet for "' + el.querySelector('h3').textContent + '". Check that sharing is set to "Anyone with the link" (Viewer). Showing the sample table instead.', err);
+  }
+}
+document.querySelectorAll('#projects .proj').forEach((el, i) => {
   el.querySelector('input').addEventListener('input', e => {
     const q = e.target.value.toLowerCase().trim();
-    el.querySelectorAll('tbody tr').forEach(tr => tr.hidden = q && !tr.dataset.t.includes(q));
+    el.querySelectorAll('tbody tr').forEach(tr => {
+      const t = [...tr.querySelectorAll('td')].map(td => td.textContent).join(' ').toLowerCase();
+      tr.hidden = !!q && !t.includes(q);
+    });
   });
+  const link = (SHEET_LINKS[i] || '').trim();
+  if (link) loadSheet(el, link);
 });
 
 /* soft scroll reveal */
